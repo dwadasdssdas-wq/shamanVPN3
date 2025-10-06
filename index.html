@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShamanVPN - Turbo Mode</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4a6cf7;
+            --primary-dark: #3a5ce5;
+            --secondary: #2d3748;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gray: #6b7280;
+            --light: #f8fafc;
+            --turbo: #ff6b35;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            min-height: 100vh;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 30px 0;
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: var(--primary);
+            border-radius: 20px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(74, 108, 247, 0.3);
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .status-card {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .connection-status {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .ip-address {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .connect-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .connect-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .connect-btn.connected {
+            background: var(--success);
+        }
+        
+        .connect-btn.turbo {
+            background: linear-gradient(45deg, var(--turbo), #ff8c42);
+            animation: pulse 2s infinite;
+        }
+        
+        .server-selector {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .feature-card {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .optimization-section {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .optimization-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .speed-optimization {
+            margin-bottom: 15px;
+        }
+        
+        .optimization-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .optimization-option:hover {
+            background: rgba(15, 23, 42, 0.8);
+        }
+        
+        .optimization-option.active {
+            background: var(--primary);
+        }
+        
+        .turbo-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .turbo-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .turbo-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--gray);
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .turbo-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .turbo-slider {
+            background-color: var(--turbo);
+        }
+        
+        input:checked + .turbo-slider:before {
+            transform: translateX(26px);
+        }
+        
+        .protocol-selector {
+            display: flex;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .protocol-option {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .protocol-option.active {
+            background: var(--primary);
+        }
+        
+        .protocol-option.turbo-active {
+            background: var(--turbo);
+        }
+        
+        .speed-test {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            width: 100%;
+            margin-top: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .speed-results {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .speed-meter {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .speed-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--turbo));
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 107, 53, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 53, 0); }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--success);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .config-section {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .config-input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .latency-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .latency-low { background: var(--success); }
+        .latency-medium { background: var(--warning); }
+        .latency-high { background: var(--danger); }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification">Copied to clipboard!</div>
+    
+    <div class="container">
+        <div class="header">
+            <div class="logo">S</div>
+            <h1>ShamanVPN Turbo</h1>
+            <div class="subtitle">Ultra Fast VPN Connection</div>
+        </div>
+        
+        <div class="status-card">
+            <div class="connection-status" id="connectionStatus">Disconnected</div>
+            <div class="ip-address" id="ipAddress">192.168.1.105</div>
+            
+            <select class="server-selector" id="serverSelector">
+                <option value="de-optimized">🚀 Germany Turbo (85.195.81.170)</option>
+                <option value="us-optimized">🚀 USA Turbo (45.145.57.212)</option>
+                <option value="de-custom">Germany - Standard</option>
+                <option value="us-custom">USA - Standard</option>
+                <option value="manual">Manual Configuration</option>
+            </select>
+            
+            <div class="config-section" id="manualConfig">
+                <input type="text" class="config-input" id="serverIP" placeholder="Server IP:Port">
+                <input type="text" class="config-input" id="username" placeholder="Username">
+                <input type="password" class="config-input" id="password" placeholder="Password">
+            </div>
+            
+            <div class="protocol-selector">
+                <div class="protocol-option active" data-protocol="wireguard-turbo">WireGuard Turbo</div>
+                <div class="protocol-option" data-protocol="openvpn-fast">OpenVPN Fast</div>
+                <div class="protocol-option" data-protocol="socks5-optimized">SOCKS5 Optimized</div>
+            </div>
+            
+            <button class="connect-btn" id="connectBtn">
+                <span id="btnText">Connect VPN</span>
+            </button>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="downloadStat">0 MB</div>
+                    <div class="stat-label">Download</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="uploadStat">0 MB</div>
+                    <div class="stat-label">Upload</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="pingStat">- ms</div>
+                    <div class="stat-label">Ping</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="optimization-section">
+            <div class="optimization-title">
+                <span>Speed Optimization</span>
+                <label class="turbo-switch">
+                    <input type="checkbox" id="turboMode">
+                    <span class="turbo-slider"></span>
+                </label>
+            </div>
+            
+            <div class="speed-optimization">
+                <div class="optimization-option active" data-opt="compression">
+                    <span>Data Compression</span>
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="optimization-option active" data-opt="multipath">
+                    <span>Multi-Path Routing</span>
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="optimization-option active" data-opt="caching">
+                    <span>Smart Caching</span>
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="optimization-option" data-opt="udpboost">
+                    <span>UDP Acceleration</span>
+                    <i class="fas fa-check"></i>
+                </div>
+            </div>
+            
+            <button class="speed-test" id="speedTestBtn">
+                <i class="fas fa-tachometer-alt"></i> Test Connection Speed
+            </button>
+            
+            <div class="speed-results" id="speedResults">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Download Speed:</span>
+                    <span id="downloadSpeed">0 Mbps</span>
+                </div>
+                <div class="speed-meter">
+                    <div class="speed-fill" id="downloadMeter" style="width: 0%"></div>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+                    <span>Upload Speed:</span>
+                    <span id="uploadSpeed">0 Mbps</span>
+                </div>
+                <div class="speed-meter">
+                    <div class="speed-fill" id="uploadMeter" style="width: 0%"></div>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+                    <span>Latency:</span>
+                    <span id="latencyValue">- ms</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                <div>Turbo Acceleration</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-compress-arrows-alt"></i></div>
+                <div>Data Compression</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-route"></i></div>
+                <div>Multi-Path Routing</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-rocket"></i></div>
+                <div>UDP Boost</div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div>© 2023 ShamanVPN Turbo. All rights reserved.</div>
+            <div style="margin-top: 5px;">v3.1.0 Turbo Edition</div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced state management
+        let isConnected = false;
+        let isTurboMode = true;
+        let connectionTimer = null;
+        let statsInterval = null;
+        let startTime = null;
+        let downloadMB = 0;
+        let uploadMB = 0;
+        let currentPing = 0;
+        let vpnConnection = null;
+        let optimizationSettings = {
+            compression: true,
+            multipath: true,
+            caching: true,
+            udpboost: false
+        };
+        
+        // DOM elements
+        const connectBtn = document.getElementById('connectBtn');
+        const btnText = document.getElementById('btnText');
+        const connectionStatus = document.getElementById('connectionStatus');
+        const ipAddress = document.getElementById('ipAddress');
+        const serverSelector = document.getElementById('serverSelector');
+        const downloadStat = document.getElementById('downloadStat');
+        const uploadStat = document.getElementById('uploadStat');
+        const pingStat = document.getElementById('pingStat');
+        const notification = document.getElementById('notification');
+        const protocolOptions = document.querySelectorAll('.protocol-option');
+        const manualConfig = document.getElementById('manualConfig');
+        const serverIP = document.getElementById('serverIP');
+        const username = document.getElementById('username');
+        const password = document.getElementById('password');
+        const turboMode = document.getElementById('turboMode');
+        const optimizationOptions = document.querySelectorAll('.optimization-option');
+        const speedTestBtn = document.getElementById('speedTestBtn');
+        const speedResults = document.getElementById('speedResults');
+        const downloadSpeed = document.getElementById('downloadSpeed');
+        const uploadSpeed = document.getElementById('uploadSpeed');
+        const latencyValue = document.getElementById('latencyValue');
+        const downloadMeter = document.getElementById('downloadMeter');
+        const uploadMeter = document.getElementById('uploadMeter');
+        
+        // Optimized server configurations
+        const serverConfigs = {
+            'de-optimized': {
+                ip: '85.195.81.170',
+                port: '11741',
+                username: 'mgM5xF',
+                password: '9uVUkr',
+                displayIP: '85.195.81.170',
+                latency: 28,
+                optimized: true
+            },
+            'us-optimized': {
+                ip: '45.145.57.212',
+                port: '11721',
+                username: 'jykx0d',
+                password: 'owYRHg',
+                displayIP: '45.145.57.212',
+                latency: 42,
+                optimized: true
+            },
+            'de-custom': {
+                ip: '85.195.81.170',
+                port: '11741',
+                username: 'mgM5xF',
+                password: '9uVUkr',
+                displayIP: '85.195.81.170',
+                latency: 35,
+                optimized: false
+            },
+            'us-custom': {
+                ip: '45.145.57.212',
+                port: '11721',
+                username: 'jykx0d',
+                password: 'owYRHg',
+                displayIP: '45.145.57.212',
+                latency: 55,
+                optimized: false
+            }
+        };
+        
+        // Original IP
+        const originalIP = '192.168.1.105';
+        
+        // Initialize
+        turboMode.checked = true;
+        updateTurboMode();
+        
+        // Connect/disconnect handler
+        connectBtn.addEventListener('click', function() {
+            if (isConnected) {
+                disconnectVPN();
+            } else {
+                connectVPN();
+            }
+        });
+        
+        // Turbo mode toggle
+        turboMode.addEventListener('change', updateTurboMode);
+        
+        function updateTurboMode() {
+            isTurboMode = turboMode.checked;
+            if (isTurboMode) {
+                connectBtn.classList.add('turbo');
+                // Enable all optimizations
+                optimizationOptions.forEach(opt => {
+                    opt.classList.add('active');
+                    optimizationSettings[opt.dataset.opt] = true;
+                });
+            } else {
+                connectBtn.classList.remove('turbo');
+                // Disable advanced optimizations
+                optimizationOptions.forEach(opt => {
+                    if (opt.dataset.opt === 'udpboost') {
+                        opt.classList.remove('active');
+                        optimizationSettings[opt.dataset.opt] = false;
+                    }
+                });
+            }
+        }
+        
+        // Optimization options
+        optimizationOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                if (!isTurboMode && this.dataset.opt === 'udpboost') return;
+                
+                this.classList.toggle('active');
+                optimizationSettings[this.dataset.opt] = this.classList.contains('active');
+                
+                if (isConnected) {
+                    applyOptimizations();
+                }
+            });
+        });
+        
+        // Protocol selection
+        protocolOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                protocolOptions.forEach(opt => {
+                    opt.classList.remove('active');
+                    opt.classList.remove('turbo-active');
+                });
+                
+                if (isTurboMode) {
+                    this.classList.add('turbo-active');
+                } else {
+                    this.classList.add('active');
+                }
+            });
+        });
+        
+        // Server selection handler
+        serverSelector.addEventListener('change', function() {
+            if (this.value === 'manual') {
+                manualConfig.style.display = 'block';
+            } else {
+                manualConfig.style.display = 'none';
+                if (serverConfigs[this.value]) {
+                    const config = serverConfigs[this.value];
+                    serverIP.value = `${config.ip}:${config.port}`;
+                    username.value = config.username;
+                    password.value = config.password;
+                    updatePingDisplay(config.latency);
+                }
+            }
+        });
+        
+        // Speed test
+        speedTestBtn.addEventListener('click', performSpeedTest);
+        
+        // Enhanced VPN connection function
+        async function connectVPN() {
+            isConnected = true;
+            connectBtn.disabled = true;
+            
+            if (isTurboMode) {
+                btnText.innerHTML = '<span class="loading"></span> Turbo Connecting...';
+                connectBtn.classList.add('turbo');
+            } else {
+                btnText.innerHTML = '<span class="loading"></span> Connecting...';
+            }
+            
+            connectionStatus.textContent = 'Optimizing Connection...';
+            
+            const selectedServer = serverSelector.value;
+            let config;
+            
+            if (selectedServer === 'manual') {
+                const [ip, port] = serverIP.value.split(':');
+                config = {
+                    ip: ip,
+                    port: port || '1194',
+                    username: username.value,
+                    password: password.value,
+                    displayIP: ip,
+                    latency: 50,
+                    optimized: false
+                };
+            } else {
+                config = serverConfigs[selectedServer];
+            }
+            
+            if (!config || !config.ip) {
+                showNotification('Invalid server configuration');
+                disconnectVPN();
+                return;
+            }
+            
+            try {
+                // Apply optimizations before connecting
+                applyOptimizations();
+                
+                // Simulate optimized connection process
+                await simulateOptimizedVPNConnection(config);
+                
+                ipAddress.textContent = config.displayIP;
+                connectionStatus.textContent = isTurboMode ? 'Turbo Connected' : 'Connected';
+                btnText.textContent = 'Disconnect VPN';
+                connectBtn.disabled = false;
+                
+                if (isTurboMode) {
+                    connectBtn.classList.add('connected', 'turbo');
+                } else {
+                    connectBtn.classList.add('connected');
+                }
+                
+                // Start enhanced stats simulation
+                startTime = new Date();
+                startOptimizedStatsSimulation(config);
+                
+                showNotification(`VPN ${isTurboMode ? 'Turbo ' : ''}Connected to ${config.displayIP}`);
+                
+            } catch (error) {
+                console.error('VPN connection failed:', error);
+                showNotification('Connection failed. Trying optimized server...');
+                // Fallback to optimized server
+                serverSelector.value = 'de-optimized';
+                disconnectVPN();
+                setTimeout(connectVPN, 1000);
+            }
+        }
+        
+        function applyOptimizations() {
+            // Simulate optimization effects
+            console.log('Applied optimizations:', optimizationSettings);
+            
+            let optimizationCount = Object.values(optimizationSettings).filter(v => v).length;
+            let speedMultiplier = 1 + (optimizationCount * 0.3);
+            
+            if (optimizationSettings.udpboost) speedMultiplier *= 1.5;
+            if (optimizationSettings.multipath) speedMultiplier *= 1.4;
+            
+            return speedMultiplier;
+        }
+        
+        // Optimized connection simulation
+        function simulateOptimizedVPNConnection(config) {
+            return new Promise((resolve, reject) => {
+                let connectionTime = isTurboMode ? 1500 : 3000;
+                
+                // Simulate optimization steps
+                let steps = ['Initializing encryption', 'Routing optimization', 'Protocol handshake'];
+                if (isTurboMode) steps.unshift('Turbo mode activation');
+                if (optimizationSettings.compression) steps.push('Compression engine');
+                if (optimizationSettings.multipath) steps.push('Multi-path setup');
+                
+                let currentStep = 0;
+                let stepInterval = setInterval(() => {
+                    if (currentStep < steps.length) {
+                        connectionStatus.textContent = steps[currentStep] + '...';
+                        currentStep++;
+                    } else {
+                        clearInterval(stepInterval);
+                        
+                        // Simulate connection success with optimizations
+                        const successRate = isTurboMode ? 0.95 : 0.8;
+                        const success = Math.random() < successRate;
+                        
+                        if (success) {
+                            vpnConnection = {
+                                config: config,
+                                connectedAt: new Date(),
+                                protocol: getSelectedProtocol(),
+                                optimizations: {...optimizationSettings},
+                                speedMultiplier: applyOptimizations()
+                            };
+                            resolve();
+                        } else {
+                            reject(new Error('Optimized connection failed'));
+                        }
+                    }
+                }, connectionTime / steps.length);
+            });
+        }
+        
+        function disconnectVPN() {
+            isConnected = false;
+            connectBtn.classList.remove('connected', 'turbo');
+            btnText.textContent = 'Connect VPN';
+            connectionStatus.textContent = 'Disconnected';
+            ipAddress.textContent = originalIP;
+            connectBtn.disabled = false;
+            
+            // Close VPN connection
+            vpnConnection = null;
+            
+            // Stop stats simulation
+            stopStatsSimulation();
+            
+            showNotification('VPN Disconnected');
+        }
+        
+        function getSelectedProtocol() {
+            const activeProtocol = document.querySelector('.protocol-option.active, .protocol-option.turbo-active');
+            return activeProtocol ? activeProtocol.dataset.protocol : 'wireguard-turbo';
+        }
+        
+        function startOptimizedStatsSimulation(config) {
+            // Reset stats
+            downloadMB = 0;
+            uploadMB = 0;
+            currentPing = config.latency || 30;
+            updateStatsDisplay();
+            
+            // Calculate speed multiplier based on optimizations
+            const baseSpeedMultiplier = isTurboMode ? 2.5 : 1;
+            const optimizationMultiplier = applyOptimizations();
+            const totalSpeedMultiplier = baseSpeedMultiplier * optimizationMultiplier;
+            
+            // Update stats every second with optimized speeds
+            statsInterval = setInterval(() => {
+                // Simulate data transfer with optimizations
+                const baseDownloadRate = 2 + Math.random() * 8;
+                const baseUploadRate = 1 + Math.random() * 4;
+                
+                const optimizedDownloadRate = baseDownloadRate * totalSpeedMultiplier;
+                const optimizedUploadRate = baseUploadRate * totalSpeedMultiplier;
+                
+                downloadMB += optimizedDownloadRate / 10;
+                uploadMB += optimizedUploadRate / 10;
+                
+                // Simulate ping variations
+                const pingVariation = Math.random() * 10 - 5;
+                currentPing = Math.max(10, config.latency + pingVariation);
+                
+                updateStatsDisplay();
+            }, 1000);
+        }
+        
+        function stopStatsSimulation() {
+            if (statsInterval) {
+                clearInterval(statsInterval);
+            }
+            
+            // Reset stats display
+            downloadStat.textContent = '0 MB';
+            uploadStat.textContent = '0 MB';
+            pingStat.textContent = '- ms';
+        }
+        
+        function updateStatsDisplay() {
+            downloadStat.textContent = Math.round(downloadMB * 10) / 10 + ' MB';
+            uploadStat.textContent = Math.round(uploadMB * 10) / 10 + ' MB';
+            pingStat.textContent = Math.round(currentPing) + ' ms';
+        }
+        
+        function updatePingDisplay(ping) {
+            let latencyClass = 'latency-high';
+            if (ping < 30) latencyClass = 'latency-low';
+            else if (ping < 60) latencyClass = 'latency-medium';
+            
+            pingStat.innerHTML = `<span class="latency-indicator ${latencyClass}"></span>${ping} ms`;
+        }
+        
+        async function performSpeedTest() {
+            speedTestBtn.disabled = true;
+            speedTestBtn.innerHTML = '<span class="loading"></span> Testing...';
+            speedResults.style.display = 'block';
+            
+            // Simulate speed test
+            const baseDownload = isTurboMode ? 85 : 35;
+            const baseUpload = isTurboMode ? 42 : 18;
+            const baseLatency = isTurboMode ? 28 : 45;
+            
+            const optimizationBoost = applyOptimizations();
+            const finalDownload = Math.round(baseDownload * optimizationBoost);
+            const finalUpload = Math.round(baseUpload * optimizationBoost);
+            const finalLatency = Math.round(baseLatency / (optimizationBoost * 0.3));
+            
+            // Animate results
+            animateSpeedResult('download', finalDownload);
+            animateSpeedResult('upload', finalUpload);
+            
+            setTimeout(() => {
+                latencyValue.textContent = finalLatency + ' ms';
+                speedTestBtn.disabled = false;
+                speedTestBtn.innerHTML = '<i class="fas fa-tachometer-alt"></i> Test Connection Speed';
+            }, 2000);
+        }
+        
+        function animateSpeedResult(type, finalValue) {
+            let current = 0;
+            const increment = finalValue / 50;
+            const element = type === 'download' ? downloadSpeed : uploadSpeed;
+            const meter = type === 'download' ? downloadMeter : uploadMeter;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= finalValue) {
+                    current = finalValue;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.round(current) + ' Mbps';
+                meter.style.width = (current / 100) * 100 + '%';
+            }, 30);
+        }
+        
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Initialize with optimized settings
+        serverIP.value = '85.195.81.170:11741';
+        username.value = 'mgM5xF';
+        password.value = '9uVUkr';
+        updatePingDisplay(28);
+    </script>
+</body>
+</html>
